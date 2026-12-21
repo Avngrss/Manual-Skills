@@ -1,0 +1,3 @@
+interface:
+  display_name: "QA Case Publisher"
+  short_description: "Audit, curate and safely sync test cases with Qase"

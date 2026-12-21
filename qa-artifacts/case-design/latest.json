@@ -1,0 +1,7 @@
+{
+  "feature": "registration",
+  "cases_json": "qa-artifacts\\case-design\\registration\\cases.json",
+  "cases_md": "qa-artifacts\\case-design\\registration\\cases.md",
+  "case_count": 18,
+  "saved_at": "2026-12-21T19:05:57.558934+00:00"
+}
