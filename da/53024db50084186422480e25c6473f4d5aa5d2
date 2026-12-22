@@ -1,0 +1,19 @@
+.cursor/skills/qa-case-publisher/scripts/qase_publish.py
+  s_129db658ee0e2e::t_c42bf9ff73f3ea 1-370
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "da53024db50084186422480e25c6473f4d5aa5d2",
+  "prompts": {},
+  "sessions": {
+    "s_129db658ee0e2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2c54a123-e5d1-4381-96e5-4f8c6531c888",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "avngrss <sedow94@mail.ru>"
+    }
+  }
+}
