@@ -1,23 +1,38 @@
-# Qase mapping: lossless, coverage-first
+# Field mapping (done by qase_publish.py)
 
-Official API: https://developers.qase.io/reference/create-case
+You do not map fields yourself. This page explains what the script sends.
 
-- `title` -> Qase `title`.
-- `goal` -> `description`; use only if it adds value; do not append status, rationale, proof notes or unresolved questions.
-- `preconditions` -> `preconditions`.
-- `data` -> include only real input values needed to execute; omit screenshot reference labels and illustrative metadata.
-- ordered `steps[].action` -> `steps[].action`; `steps[].expected` -> `steps[].expected_result`.
-- `postconditions`: only when provided/supported, never invent.
-- `priority`, `type`, `behavior`, `severity`, `layer`: map only when justified and after checking current Qase field options; do not force old agent enum values. `automation` is deprecated in API; never select automation here.
+| cases.json | Qase field | Rule |
+|---|---|---|
+| `title` | `title` | As is. |
+| `goal` + `screens` | `description` | Only if present. Screens of an E2E case are added as `Экраны: A → B → C`. |
+| `preconditions` + `data` | `preconditions` | Data is added as `Тестовые данные: …`. |
+| `steps[].action` / `data` / `expected` | `steps[].action` / `data` / `expected_result` | Order kept. `steps_type` = `classic`. |
+| `priority` | `priority` | High → `high`, Medium → `medium`, Low → `low`. |
+| `status` | `status` | Ready → `actual`, Draft → `draft`. Off with `--no-status`. |
+| `type` | `type`, `behavior`, coverage tags | Table below. Behavior off with `--no-behavior`. |
+| `feature` | feature tag | `registration`, `user-profile` → `user_profile`. |
+| `status` | provenance tag | `source_ready` / `source_draft`. |
+| `defect`, `obligations`, `questions`, `id` | — | Never published. |
 
-## Required tags
+| Generator type | Qase type | Qase behavior | Coverage tags |
+|---|---|---|---|
+| Smoke | smoke | positive | smoke |
+| Functional | functional | positive | regression |
+| Negative | functional | negative | negative, regression |
+| Boundary | functional | — | boundary, regression |
+| Integration | functional | positive | integration, regression |
+| E2E | functional | positive | e2e, regression |
+| Security | security | negative | security, regression |
+| Usability | usability | — | usability |
+| Navigation | functional | positive | navigation, regression |
 
-Each published case has at least three tags:
+## Files written by the publisher
 
-1. **Feature**: e.g. `registration`, `homepage`, `search`, `listing` (choose one stable primary feature from the case and suite).
-2. **Coverage**: e.g. `smoke`, `regression`, `negative`, `boundary`, `integration`, `navigation` (at least one meaningful label; multiple are allowed). Use `regression` for repeatable behavior checks, `smoke` for representative critical-path/basic availability checks; never indiscriminately tag everything as smoke.
-3. **Provenance**: `source_ready` or `source_draft`.
-
-Do not treat tags as selection decisions for future automation. Mark Draft via `source_draft` and supported Qase review/status metadata, not banner text or pasted open questions. If Qase does not support tagging through the connected MCP, report that specific limitation and do not claim a tagged publication.
-
-Old Curator JSON is a useful field-shape reference, not a source for fixed case limits, forced priorities or enum values.
+| File | Content |
+|---|---|
+| `qa-artifacts/case-design/<slug>/published.json` | Project, suite, and for each LOCAL-ID: Qase ID, content hash, how (created / matched / updated). The key to no duplicates. Never delete or edit it by hand; if Qase was cleaned, the publisher asks and starts anew only after «опубликуй заново». Teams that share one Qase project keep it in git (remove `qa-artifacts/` from `.gitignore`). |
+| Suite path | `suite_parent / feature_title` from `cases.json`, or only `feature_title`. Parts of one split feature go under one parent suite. The plan prints it as `Suite path:`. |
+| `qa-artifacts/case-design/<slug>/publish/plan.json` | Last plan. Can be deleted. |
+| `qa-artifacts/case-design/<slug>/publish/batch-NN.json` | Ready `cases` arrays for `bulk_create_cases`, max 20 per file. |
+| `qa-artifacts/case-design/<slug>/publish/approval.json` | Ready `update_case` calls for changed cases and for Deprecated, used only after the user's "да". |

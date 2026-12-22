@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+qa-artifacts/case-design/_work/
+qa-artifacts/case-design/*/publish/
+qa-artifacts/

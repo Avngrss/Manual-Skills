@@ -1,3 +1,0 @@
-# Qase safe publication
-
-Only after explicit user request: discover actual Qase MCP capabilities, project, suite tree, fields and existing cases. Compare by obligations and expected outcomes, not title alone. Return read-only plan `Create/Update/Skip/Blocked`, including local IDs, suite, existing Qase IDs and counts. Ambiguous matches are Blocked. Obtain approval for this exact plan before writing. Recheck conflicts, perform only authorized writes, preserve existing automation status and ownership fields, never delete or silently publish unresolved Draft. Report confirmed Qase IDs and partial failures; reconcile before retrying. No credentials in skill files. Automation recommendation is not automation implementation or backlog commitment.
