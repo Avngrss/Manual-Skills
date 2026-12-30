@@ -1,0 +1,19 @@
+.cursor/skills/qa-case-design/references/schema.md
+  s_6dcfd068e3e31a::t_51ceb7bc117f47 14-15,21-22,26,34,36,42,52,58,65,67,69-74,78-100,102-120,124-127,133-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fb1def0f9a37566eb66deb5479bec54c7b1f905d",
+  "prompts": {},
+  "sessions": {
+    "s_6dcfd068e3e31a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fdf98e9c-278e-421c-8cf7-a0b996e556e9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "avngrss <sedow94@mail.ru>"
+    }
+  }
+}
