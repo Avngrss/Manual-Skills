@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--isolated",
+        "--init-page",
+        "${workspaceFolder}/.cursor/skills/qa-case-design/scripts/stand_guard.ts"
+      ]
+    }
+  }
+}

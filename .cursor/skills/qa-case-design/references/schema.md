@@ -1,7 +1,5 @@
 # cases.json format (schema 2)
 
-One JSON object. UTF-8. The validator checks every rule below.
-
 ```json
 {
   "schema": 2,
@@ -13,17 +11,19 @@ One JSON object. UTF-8. The validator checks every rule below.
       "id": "OBL-001",
       "statement": "Пароль должен быть не короче 8 знаков",
       "source": "Подсказка под полем «Пароль» на скриншоте",
-      "evidence_kind": "explicit"
+      "evidence_kind": "explicit",
+      "technique": "boundary", "min": 8, "unit": "знаков"
     },
     {
       "id": "OBL-002",
       "statement": "Иконка глаза переключает показ пароля",
       "source": "Иконка в поле «Пароль» на скриншоте",
-      "evidence_kind": "inferred"
+      "evidence_kind": "inferred",
+      "technique": "single"
     }
   ],
   "questions": [
-    { "id": "Q-001", "text": "Скрыт ли пароль по умолчанию, и переключает ли иконка глаза показ и скрытие?" }
+    { "id": "Q-001", "text": "Переключает ли иконка глаза показ пароля?", "guess": "да, сначала он скрыт" }
   ],
   "cases": [
     {
@@ -31,15 +31,15 @@ One JSON object. UTF-8. The validator checks every rule below.
       "title": "[Регистрация] Пароль короче 8 знаков не принимается",
       "status": "Ready",
       "priority": "High",
-      "type": "Negative",
+      "type": "Boundary",
       "defect": "Система принимает пароль короче заявленного минимума.",
-      "obligations": ["OBL-001"],
+      "covers": ["OBL-001.1"],
       "questions": [],
       "preconditions": "Открыт экран регистрации.",
       "data": "Требуется подготовить: почта, которая ещё не зарегистрирована.",
       "steps": [
         { "action": "Ввести почту и пароль.", "data": "Пароль: Abcd123 (7 знаков)", "expected": "Значения введены в поля." },
-        { "action": "Нажать «Зарегистрироваться».", "expected": "Регистрация не завершается, пользователь остаётся на экране регистрации." }
+        { "action": "Нажать «Зарегистрироваться».", "expected": "Пользователь остаётся на экране регистрации, у поля «Пароль» ошибка." }
       ]
     },
     {
@@ -49,71 +49,93 @@ One JSON object. UTF-8. The validator checks every rule below.
       "priority": "Medium",
       "type": "Functional",
       "defect": "Иконка глаза не переключает видимость пароля.",
-      "obligations": ["OBL-002"],
+      "covers": ["OBL-002.1"],
       "questions": ["Q-001"],
       "preconditions": "Открыт экран регистрации.",
       "data": "",
       "steps": [
         { "action": "Ввести пароль.", "data": "Abcd1234", "expected": "Пароль отображается точками." },
-        { "action": "Нажать иконку глаза в поле «Пароль».", "expected": "Пароль отображается открытым текстом." },
-        { "action": "Нажать иконку глаза ещё раз.", "expected": "Пароль снова отображается точками." }
+        { "action": "Нажать иконку глаза в поле «Пароль».", "expected": "Пароль отображается открытым текстом." }
       ]
     }
   ]
 }
 ```
 
-The example values are illustrations, not rules of a real product.
+The values are illustrations. A real file also has a case for `OBL-001.2` (8 знаков).
 
-## Top level
+## Written by the script, never by you
 
-| Field | Rule |
-|---|---|
-| `schema` | Always `2`. |
-| `feature` | The slug: lowercase latin, digits, `-`. |
-| `feature_title` | Human name in Russian. Used as `[Функция]` in titles and as the Qase suite name. |
-| `suite_parent` | Optional. Only for parts of a split feature: the name of the whole area (e.g. «Главная»). Becomes the parent suite in Qase. Must differ from `feature_title`. |
-| `sources` | What you read: screenshot, story, requirements, user notes. |
-| `screens` | Only in a feature with E2E cases: the names of all screens the user gave, e.g. `["Главная", "Результаты поиска", "Страница объявления"]`. At least 2. |
-| `obligations`, `questions`, `cases` | Arrays. Described below. |
-| `retired`, `saved_at` | Written by the `save` script. Do not write them yourself; keep them if you copy a saved file. |
+`checks`, `approved`, `skipped_checks`, `shown`, `asked`, `answer`, `answered_by`, `retired`, `retired_questions`, `saved_at`.
+
+## Top level, optional
+
+- `suite_parent` — parts of a split feature: the name of the whole area (parent suite in Qase), not equal to `feature_title`.
+- `screens` — only with E2E cases: all screens the user gave.
 
 ## Obligation
 
-| Field | Rule |
+One rule per obligation. `source` names where it is written.
+
+| `technique` | Fields | Checks it gives |
+|---|---|---|
+| `single` | — | the statement |
+| `variants` | `"items": ["без @", "без домена"]` | one per item |
+| `boundary` | `min` and/or `max` = the smallest / largest value still accepted, a number or `"2026-12-31"`; optional `unit`, `step` (`0.1` for 5 / 5.1 МБ) | at the limit and one step beyond |
+| `table` | `conditions`, `rules` | one per rule |
+
+```json
+"conditions": { "Роль": ["гость", "автор", "админ"], "Действие": ["открыть", "удалить"] },
+"rules": [
+  { "when": { "Действие": "открыть" }, "then": "страница открывается" },
+  { "when": { "Роль": ["автор", "админ"], "Действие": "удалить" }, "then": "запись удалена" },
+  { "when": { "Роль": "гость", "Действие": "удалить" }, "then": "отказ", "question": "Q-004" }
+]
+```
+
+A condition left out of `when` = any value. Every combination needs one outcome; unknown → your guess in `then` and a `question`.
+
+Optional fields:
+
+| Field | Meaning |
 |---|---|
-| `id` | `OBL-001`, `OBL-002`, … unique. |
-| `statement` | What the product must do. One sentence. |
-| `source` | Where it comes from. |
-| `evidence_kind` | `explicit` — written in the materials (text, requirement, hint). `observed` — visible on the screen (field, button, label). `inferred` — a reasonable guess from a control (eye icon, search button). |
-| `not_covered_reason` | Only if no case covers it: why (at least one sentence). |
+| `question` | The whole rule waits for this question (e.g. the sources disagree). |
+| `setup` | How the tester gets a state a plain session does not give. Its cases must fill `data`. |
+| `setup_question` | Instead of `setup`, when nobody said how. |
+| `time` | `true` for a deadline or an expiry: adds "created before, acted on after". Needs `setup` or `setup_question`. |
+| `not_covered_reason` | The whole rule is out of scope: why. |
+
+## Neighbours
+
+Top level, optional until `plan` asks. What an existing screen can lose because of this feature or change:
+
+```json
+"neighbours": [
+  { "feature": "orders-list", "risk": "в списке старый статус заказа", "run": ["LOCAL-004"] },
+  { "screen": "Письмо о заказе", "risk": "в письме старая сумма", "obligation": "OBL-007" },
+  { "feature": "profile", "skip": "не показывает заказы" }
+]
+```
+
+`feature` = a saved slug, `run` = its saved cases to repeat. A screen without saved cases → an obligation here that checks it. A link you only suspect → a question.
 
 ## Question
 
-| Field | Rule |
-|---|---|
-| `id` | `Q-001`, `Q-002`, … unique. Never renumber; a deleted question's number is never reused. |
-| `text` | One clear product question in Russian. One question can serve many cases. |
-| `guess` | Your most likely answer. Shown to the user when asking; never used as an answer by itself. |
-| `asked` | The date you showed the question to the user, e.g. `2026-12-22`. Or `пропущено по просьбе QA` if the user said "без вопросов". A new open question without it cannot be saved. |
-| `answer` | Empty or absent while open. Filled only from the user's reply. |
-| `answered_by` | Required with `answer`: who answered and when, e.g. `QA при генерации, 2026-12-22`. |
-| `general` | `true` only for a product question that no case can use (e.g. a default value). |
+`text`, `guess` (your most likely answer; never an answer by itself).
+
+- Sources disagree → `"versions": [{ "source": "История", "says": "от 8 знаков" }, { "source": "Скриншот", "says": "от 6" }]`, and the obligation gets `"question"`.
+- No case can use it (a default value) → `"general": true`.
 
 ## Case
 
 | Field | Rule |
 |---|---|
-| `id` | `LOCAL-001`, … Same check keeps the same ID forever. New check = next free ID (`prev` prints it). |
-| `title` | `[<feature_title>] <what behaviour is checked>`. No IDs, no status words. |
-| `status` | `Ready` or `Draft` — see rules.md. |
-| `priority` | `High` (core flow, money, data loss, access), `Medium` (important but has a workaround), `Low` (cosmetic, rare). |
-| `type` | One of: `Smoke`, `Functional`, `Negative`, `Boundary`, `Integration`, `Security`, `Usability`, `Navigation`, `E2E`. |
-| `screens` | Only for `E2E`: the screens the case passes, in order, from the top-level `screens`. At least 2 different ones; at least one step per screen. |
-| `goal` | Optional. One sentence for the tester, only if the title is not enough. Published to Qase as description. |
-| `defect` | Required. Which bug this case catches. Internal: never published. |
-| `obligations` | At least one `OBL-xxx` this case checks. |
-| `questions` | `Q-xxx` this case depends on. Draft: at least one open question. Ready: no open questions. |
-| `preconditions` | State before step 1. `""` if none. Do not repeat step 1. Do not say "after case X". |
-| `data` | Data to prepare before the test (accounts, records). Start with `Требуется подготовить:` if it does not exist yet. `""` if none. |
-| `steps` | Array of `{ "action", "expected", "data"? }`. One action and its result per step. `data` = the concrete input of this step. |
+| `id` | Same check = same ID forever. |
+| `title` | `[<feature_title>] <behaviour checked>` |
+| `priority` | `High` core flow, money, data loss, access · `Medium` has a workaround · `Low` cosmetic, rare |
+| `type` | `Smoke` `Functional` `Negative` `Boundary` `Integration` `Security` `Usability` `Navigation` `E2E` |
+| `covers` | Check IDs printed by `plan`. |
+| `questions` | All questions it depends on, answered ones too. |
+| `defect` | The bug this case catches. Not published. |
+| `goal` | Optional sentence for the tester. |
+| `screens` | Only E2E: the screens it passes, in order. |
